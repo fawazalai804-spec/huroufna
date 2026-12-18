@@ -1,52 +1,102 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>فؤاد ابو الحروف</title>
-<link rel="icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f381.png">
-<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f381.png">
+<title>حروفنا</title>
 <style>
-body{font-family:sans-serif;background:#fff7e6;text-align:center;padding:12px;margin:0}
-h1{color:#ff6b9d;font-size:28px;margin:8px}
-.grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.box{width:29%;height:88px;border-radius:18px;border:none;font-size:42px;background:linear-gradient(#ffd93d,#ff9f45);box-shadow:0 4px 0 #0002}
-.open{color:#fff;animation:pop .6s}
-.animal{background:#fff;font-size:48px;animation:pop .6s}
-.last{width:92%;height:110px;font-size:36px;background:linear-gradient(#ff6b9d,#ffd93d,#4ecdc4)}
-@keyframes pop{0%{transform:scale(.4) translateY(30px)}60%{transform:scale(1.2) translateY(-12px)}100%{transform:scale(1)}}
-#msg{font-size:24px;font-weight:bold;color:#6a4c93;min-height:40px}
-.fly{position:fixed;font-size:32px;animation:fly 2.2s forwards;pointer-events:none;z-index:9}
-@keyframes fly{to{transform:translateY(-300px) rotate(40deg);opacity:0}}
-</style></head><body>
-<h1>🎁 فؤاد ابو الحروف 🌸</h1>
-<div id="msg">اضغط صندوق، شو مخبى جواتو؟</div>
-<div class="grid" id="grid"></div><script>
+body{font-family:sans-serif;text-align:center;background:#fff7e6;margin:0;padding:10px}
+h1{color:#e65100}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:auto}
+.box{font-size:52px;background:#fff;border:3px solid #ffb74d;border-radius:18px;padding:14px 0;cursor:pointer}
+.box.done{background:#ffe0b2}
+#stage{font-size:90px;min-height:130px}
+#word{font-size:34px;font-weight:bold;color:#6a1b9a;min-height:50px}
+.pop{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.fall{position:fixed;top:-40px;font-size:34px;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
+#final{display:none;font-size:110px;cursor:pointer;margin:20px}
+</style>
+</head>
+<body>
+<h1>🎁 افتح الصناديق يا شاطر 🎁</h1>
+<div id="stage">🎁</div>
+<div id="word">اضغط صندوق</div>
+<div id="grid"></div>
+<div id="final">🎁</div>
+
+<script>
 const data=[
-["أ","الألف","🦁","الأسد"],["ب","الباء","🦆","البطة"],["ت","التاء","🐊","التمساح"],
-["ث","الثاء","🦊","الثعلب"],["ج","الجيم","🐪","الجمل"],["ح","الحاء","🐴","الحصان"],
-["خ","الخاء","🐑","الخروف"],["د","الدال","🐻","الدب"],["ذ","الذال","🐺","الذئب"],
-["ر","الراء","🦝","الراكون"],["ز","الزاي","🦒","الزرافة"],["س","السين","🐢","السلحفاة"],
-["ش","الشين","🦅","الشاهين"],["ص","الصاد","🐤","الصوص"],["ض","الضاد","🐸","الضفدع"],
-["ط","الطاء","🦚","الطاووس"],["ظ","الظاء","🦌","الظبي"],["ع","العين","🦂","العقرب"],
-["غ","الغين","🦍","الغوريلا"],["ف","الفاء","🐘","الفيل"],["ق","القاف","🐒","القرد"],
-["ك","الكاف","🐶","الكلب"],["ل","اللام","🦙","اللاما"],["م","الميم","🐐","الماعز"],
-["ن","النون","🐝","النحلة"],["هـ","الهاء","🐹","الهامستر"],["و","الواو","🦏","وحيد القرن"],
-["ي","الياء","🕊️","اليمامة"]];
-const praise=["أحسنت يا شاطر","برافو عليك","رائع يا بطل","ممتاز يا شاطر"];
-function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.85;u.pitch=1.2;speechSynthesis.cancel();speechSynthesis.speak(u)}
-function music(){let a=new(window.AudioContext||webkitAudioContext)();[523,659,784,1046].forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=f;g.gain.value=.15;o.start(a.currentTime+i*.15);o.stop(a.currentTime+i*.15+.2)})}
-function fly(s){for(let i=0;i<16;i++){let e=document.createElement("div");e.className="fly";e.textContent=s[i%s.length];e.style.left=Math.random()*90+"%";e.style.top="85%";document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}const grid=document.getElementById("grid"),msg=document.getElementById("msg");
-data.forEach(d=>{
-let b=document.createElement("button");b.className="box";b.textContent="🎁";let stage=0;
-b.onclick=()=>{
-music();fly(["🌸","⭐","🌹","✨"]);
-if(stage==0){stage=1;b.className="box open";b.textContent=d[0];msg.textContent="أنا "+d[1]+"! اضغط مرة تانية";speak("أنا "+d[1])}
-else{stage=2;b.className="box animal";b.textContent=d[2];let p=praise[Math.floor(Math.random()*praise.length)];msg.textContent="أنا "+d[3]+"! "+p;speak("أنا "+d[3]+". "+p)}
-};
-grid.appendChild(b);
+["ا","الألف","🦁","الأسد"],["ب","الباء","🦆","البطة"],["ت","التاء","🐊","التمساح"],["ث","الثاء","🦊","الثعلب"],
+["ج","الجيم","🐪","الجمل"],["ح","الحاء","🐴","الحصان"],["خ","الخاء","🐑","الخروف"],["د","الدال","🐔","الدجاجة"],
+["ذ","الذال","🐺","الذئب"],["ر","الراء","🐰","الأرنب"],["ز","الزاي","🦒","الزرافة"],["س","السين","🐢","السلحفاة"],
+["ش","الشين","☀️","الشمس"],["ص","الصاد","🐥","الصوص"],["ض","الضاد","🐸","الضفدع"],["ط","الطاء","🦚","الطاووس"],
+["ظ","الظاء","🦌","الظبي"],["ع","العين","🍇","العنب"],["غ","الغين","☁️","الغيمة"],["ف","الفاء","🐘","الفيل"],
+["ق","القاف","🐱","القطة"],["ك","الكاف","🐶","الكلب"],["ل","اللام","🍋","الليمون"],["م","الميم","🍌","الموز"],
+["ن","النون","⭐","النجمة"],["هـ","الهاء","🌙","الهلال"],["و","الواو","🌹","الوردة"],["ي","الياء","✋","اليد"]
+];
+const shapes=[["🌹","⭐","✨"],["🌸","💖","🎉"],["🌻","⭐","💛"],["🎈","✨","🌺"],["🍬","⭐","💜"]];
+let opened=0,busy=false;
+const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word");
+
+function rain(n){
+ const s=shapes[Math.floor(Math.random()*shapes.length)];
+ for(let i=0;i<n;i++){
+  const e=document.createElement("div");e.className="fall";
+  e.textContent=s[i%s.length];e.style.left=Math.random()*95+"vw";
+  e.style.animationDelay=(Math.random()*.7)+"s";
+  document.body.appendChild(e);setTimeout(()=>e.remove(),3200);
+ }
+}
+function tone(base){
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ [0,4,7,12].forEach((n,i)=>{
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=base*Math.pow(2,n/12);o.connect(g);g.connect(ctx.destination);
+  g.gain.setValueAtTime(.18,ctx.currentTime+i*.13);
+  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.35);
+  o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.4);
+ });
+}
+function say(text){
+ return new Promise(done=>{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ar-SA";u.rate=.85;u.pitch=1.15;
+  let finished=false;
+  const end=()=>{if(!finished){finished=true;done();}};
+  u.onend=end;u.onerror=end;setTimeout(end,2600);
+  speechSynthesis.speak(u);
+ });
+}
+function show(icon,text){
+ stage.textContent=icon;word.textContent=text;
+ stage.classList.remove("pop");void stage.offsetWidth;stage.classList.add("pop");
+}
+data.forEach((d,i)=>{
+ const b=document.createElement("div");b.className="box";b.textContent="🎁";
+ b.onclick=async()=>{
+  if(busy||b.classList.contains("done"))return;
+  busy=true;b.classList.add("done");b.textContent=d[0];opened++;
+  tone(392+i*12);rain(24);
+  show(d[0],"أنا "+d[1]);await say("أنا "+d[1]);
+  tone(523+i*12);rain(24);
+  show(d[2],"أنا "+d[3]+" يا شاطر");await say("أنا "+d[3]+" يا شاطر");
+  busy=false;
+  if(opened===data.length){
+   const f=document.getElementById("final");f.style.display="block";
+   f.scrollIntoView({behavior:"smooth"});
+  }
+ };
+ grid.appendChild(b);
 });
-let gift=document.createElement("button");gift.className="box last";gift.textContent="🎁 صندوق الهدايا 🎁";
-const gifts=[["🌸🌹🌻","ورد!"],["⭐🌟✨","نجوم!"],["🧸🚗⚽","ألعاب!"]];
-let gi=0;
-gift.onclick=()=>{music();let g=gifts[gi%3];gi++;gift.textContent=g[0];msg.textContent=g[1]+" اضغط مرة تانية";fly([...g[0]]);speak(g[1])};
-grid.appendChild(gift);
-</script></body></html>
+document.getElementById("final").onclick=async()=>{
+ tone(523);setTimeout(()=>tone(659),350);setTimeout(()=>tone(784),700);
+ rain(90);show("🏆","مبروك يا شاطر، أنت نجحت");
+ await say("مبروك يا شاطر، أنت نجحت");
+ rain(90);
+};
+</script>
+</body>
+</html>
