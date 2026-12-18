@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حروفنا</title>
+<style>
+body{font-family:sans-serif;background:#fff7e6;text-align:center;padding:5px;margin:0}
+h1{color:#ff6b9d;font-size:24px;margin:5px}.grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.box{width:27%;height:70px;border-radius:16px;border:none;font-size:36px;cursor:pointer}
+.closed{background:linear-gradient(#ffd93d,#ff9f45)}
+.open{color:#fff;animation:jump .6s}
+.flower{width:11%;height:42px;border-radius:50%;border:none;background:#ffe0ec;font-size:22px;cursor:pointer}
+@keyframes jump{0%{transform:scale(.5)}60%{transform:scale(1.25) rotate(-5deg)}100%{transform:scale(1)}}
+#msg{font-size:20px;font-weight:bold;color:#6a4c93;min-height:32px}
+.fly{position:fixed;font-size:30px;animation:fly 2.5s forwards;pointer-events:none}
+@keyframes fly{to{transform:translateY(-280px) translateX(50px) rotate(40deg);opacity:0}}
+</style></head><body>
+<h1>🎁 حروفنا 🌸</h1><div id="stars">⭐ 0</div>
+<div id="msg">اضغط صندوق، شو مخبى جواتو؟</div>
+<div class="grid" id="grid"></div>
+<script>
+let letters=[
+["أ","أنا حرف الألف، أحسنت"],["ب","أنا حرف الباء، أحسنت يا شاطر"],
+["ت","برافو، أنا حرف التاء"],["ث","أنا حرف الثاء، أحسنت يا بطل"],
+["ج","أنا حرف الجيم، أحسنت"],["ح","برافو يا شاطر، أنا حرف الحاء"]];
+let colors=["#ff6b9d","#4ecdc4","#f4b400","#6a4c93","#ff9f45","#5cb85c"],opened=0,grid=document.getElementById('grid');
+function say(t){let u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;u.pitch=1.4;speechSynthesis.speak(u)}
+function fly(e){for(let i=0;i<10;i++){let s=document.createElement('div');s.className='fly';s.textContent=['🦋','🌸','⭐','🎵'][i%4];s.style.left=(e.clientX+Math.random()*100-50)+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+letters.forEach((L,i)=>{
+ let b=document.createElement('button');b.className='box closed';b.textContent='🎁';
+ b.onclick=e=>{if(b.dataset.done)return;b.dataset.done=1;b.className='box open';b.textContent=L[0];b.style.background=colors[i];opened++;fly(e);
+  if(opened<letters.length){document.getElementById('msg').textContent=L[1]+' 👏';say(L[1])}
+  else{document.getElementById('stars').textContent='⭐ 1';document.getElementById('msg').textContent='هييييي! فزت 🎉⭐';say(L[1]+'. هييييي! فزت')}};
+ grid.appendChild(b);
+ if(i<letters.length-1){let f=document.createElement('button');f.className='flower';f.textContent='🌸';
+  f.onclick=e=>{f.textContent='🦋';fly(e)};grid.appendChild(f)}
+});
+</script></body></html>
