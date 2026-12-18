@@ -4,40 +4,48 @@
 <title>فؤاد ابو الحروف</title>
 <link rel="icon" href="data:image/svg+xml,[STRIPPED]">
 <style>
-body{font-family:sans-serif;background:#fff7e6;text-align:center;padding:15px}
-h1{color:#ff6b9d}.grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
-.box{width:28%;height:100px;border-radius:20px;border:none;font-size:48px;cursor:pointer;box-shadow:0 5px 0 #0002}
-.closed{background:linear-gradient(#ffd93d,#ff9f45)}
-.open{color:#fff;animation:jump .6s}
-.animal{background:#fff!important;font-size:52px;animation:jump .6s}
-.flower{width:12%;height:55px;border-radius:50%;border:none;background:#ffe0ec;font-size:28px;cursor:pointer}
-.last{width:85%;height:130px;font-size:34px;background:linear-gradient(#ff6b9d,#ffd93d,#4ecdc4)}
-@keyframes jump{0%{transform:scale(.5)}60%{transform:scale(1.25) rotate(-5deg)}100%{transform:scale(1)}}
-#msg{font-size:26px;font-weight:bold;color:#6a4c93;min-height:45px}
-.fly{position:fixed;font-size:34px;animation:fly 2.5s forwards;pointer-events:none;z-index:9}
-@keyframes fly{to{transform:translateY(-320px) translateX(60px) rotate(40deg);opacity:0}}
+body{font-family:sans-serif;background:#fff7e6;text-align:center;padding:12px;margin:0}
+h1{color:#ff6b9d;font-size:28px;margin:8px}
+.grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.box{width:29%;height:88px;border-radius:18px;border:none;font-size:42px;background:linear-gradient(#ffd93d,#ff9f45);box-shadow:0 4px 0 #0002}
+.open{color:#fff;animation:pop .6s}
+.animal{background:#fff;font-size:48px;animation:pop .6s}
+.last{width:92%;height:110px;font-size:36px;background:linear-gradient(#ff6b9d,#ffd93d,#4ecdc4)}
+@keyframes pop{0%{transform:scale(.4) translateY(30px)}60%{transform:scale(1.2) translateY(-12px)}100%{transform:scale(1)}}
+#msg{font-size:24px;font-weight:bold;color:#6a4c93;min-height:40px}
+.fly{position:fixed;font-size:32px;animation:fly 2.2s forwards;pointer-events:none;z-index:9}
+@keyframes fly{to{transform:translateY(-300px) rotate(40deg);opacity:0}}
 </style></head><body>
-<h1>🎁 فؤاد ابو الحروف 🌸</h1><div id="stars">⭐ 0</div>
-<div id="msg">اضغط صندوق، شو مخبى جواتو؟<div class="grid" id="grid"></div>
-<script>
-let letters=[["أ","الألف","🦁","أسد"],["ب","الباء","🦆","بطة"],["ت","التاء","🐊","تمساح"],["ث","الثاء","🦊","ثعلب"],["ج","الجيم","🐪","جمل"],["ح","الحاء","🐴","حصان"],["خ","الخاء","🐑","خروف"],["د","الدال","🐻","دب"],["ذ","الذال","🐺","ذئب"],["ر","الراء","🦝","راكون"],["ز","الزاي","🦒","زرافة"],["س","السين","🐠","سمكة"],["ش","الشين","🐵","شمبانزي"],["ص","الصاد","🦅","صقر"],["ض","الضاد","🐸","ضفدع"],["ط","الطاء","🦚","طاووس"],["ظ","الظاء","🦌","ظبي"],["ع","العين","🐦","عصفور"],["غ","الغين","🦍","غوريلا"],["ف","الفاء","🐘","فيل"],["ق","القاف","🐒","قرد"],["ك","الكاف","🐶","كلب"],["ل","اللام","🦙","لاما"],["م","الميم","🐐","ماعز"],["ن","النون","🐯","نمر"],["هـ","الهاء","🦉","هدهد"],["و","الواو","🦏","وحيد القرن"],["ي","الياء","🕊️","يمامة"]];
-let praise=["أحسنت يا بطل","أحسنت يا شاطر","أحسنت شطور","برافو","رائع يا بطل","ممتاز يا شاطر"];
-let colors=["#ff6b9d","#4ecdc4","#f4b400","#6a4c93","#ff9f45","#5cb85c"],done=0,grid=document.getElementById('grid'),msg=document.getElementById('msg');
-let AC;function music(big){AC=AC||new(window.AudioContext||window.webkitAudioContext)();let notes=big?[523,659,784,1046,784,1046,1318]:[523,659,784];notes.forEach((n,i)=>{let o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n;o.type='triangle';g.gain.setValueAtTime(.18,AC.currentTime+i*.14);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+i*.14+.35);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.14);o.stop(AC.currentTime+i*.14+.4)})}
-function say(t,after){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;u.pitch=1.4;if(after)u.onend=after;speechSynthesis.speak(u)}
-function fly(e,n){for(let i=0;i<(n||10);i++){let s=document.createElement('div');s.className='fly';s.textContent=['🦋','🌸','⭐','🎵','🎁'][i%5];s.style.left=(e.clientX+Math.random()*160-80)+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
-letters.forEach((L,i)=>{
- let last=i==letters.length-1;
- let b=document.createElement('button');b.className='box closed'+(last?' last':'');b.textContent=last?'🎁🌸⭐🎁':'🎁';let stage=0;
- b.onclick=e=>{
-  if(stage==0){stage=1;music(last);fly(e,last?30:10);b.className='box open'+(last?' last':'');b.textContent=L[0];b.style.background=colors[i%colors.length];msg.textContent='أنا حرف '+L[1]+' 👏 كبوس عليي مرة تانية';say('أنا حرف '+L[1])}
-  else if(stage==1){stage=2;music(last);fly(e,last?50:14);b.className='box animal'+(last?' last':'');
-   let p=praise[Math.floor(Math.random()*praise.length)];
-   if(done<letters.length){msg.textContent=L[3]+'! '+p+' 👏';say(L[3],()=>say(p))}
-   else{document.getElementById('stars').textContent='⭐ 1';msg.textContent='هييييي! فزت 🎉⭐🌸🎁';say(L[3],()=>say(p+'. هييييي! فزت'))}}
-  else{say(L[3])}
- };
- grid.appendChild(b);
- if(!last){let f=document.createElement('button');f.className='flower';f.textContent='🌸';f.onclick=e=>{f.textContent='🦋';music();fly(e)};grid.appendChild(f)}
+<h1>🎁 فؤاد ابو الحروف 🌸</h1>
+<div id="msg">اضغط صندوق، شو مخبى جواتو؟</div>
+<div class="grid" id="grid"></div><script>
+const data=[
+["أ","الألف","🦁","الأسد"],["ب","الباء","🦆","البطة"],["ت","التاء","🐊","التمساح"],
+["ث","الثاء","🦊","الثعلب"],["ج","الجيم","🐪","الجمل"],["ح","الحاء","🐴","الحصان"],
+["خ","الخاء","🐑","الخروف"],["د","الدال","🐻","الدب"],["ذ","الذال","🐺","الذئب"],
+["ر","الراء","🦝","الراكون"],["ز","الزاي","🦒","الزرافة"],["س","السين","🐢","السلحفاة"],
+["ش","الشين","🦅","الشاهين"],["ص","الصاد","🐤","الصوص"],["ض","الضاد","🐸","الضفدع"],
+["ط","الطاء","🦚","الطاووس"],["ظ","الظاء","🦌","الظبي"],["ع","العين","🦂","العقرب"],
+["غ","الغين","🦍","الغوريلا"],["ف","الفاء","🐘","الفيل"],["ق","القاف","🐒","القرد"],
+["ك","الكاف","🐶","الكلب"],["ل","اللام","🦙","اللاما"],["م","الميم","🐐","الماعز"],
+["ن","النون","🐝","النحلة"],["هـ","الهاء","🐹","الهامستر"],["و","الواو","🦏","وحيد القرن"],
+["ي","الياء","🕊️","اليمامة"]];
+const praise=["أحسنت يا شاطر","برافو عليك","رائع يا بطل","ممتاز يا شاطر"];
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.85;u.pitch=1.2;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function music(){let a=new(window.AudioContext||webkitAudioContext)();[523,659,784,1046].forEach((f,i)=>{let o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=f;g.gain.value=.15;o.start(a.currentTime+i*.15);o.stop(a.currentTime+i*.15+.2)})}
+function fly(s){for(let i=0;i<16;i++){let e=document.createElement("div");e.className="fly";e.textContent=s[i%s.length];e.style.left=Math.random()*90+"%";e.style.top="85%";document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}const grid=document.getElementById("grid"),msg=document.getElementById("msg");
+data.forEach(d=>{
+let b=document.createElement("button");b.className="box";b.textContent="🎁";let stage=0;
+b.onclick=()=>{
+music();fly(["🌸","⭐","🌹","✨"]);
+if(stage==0){stage=1;b.className="box open";b.textContent=d[0];msg.textContent="أنا "+d[1]+"! اضغط مرة تانية";speak("أنا "+d[1])}
+else{stage=2;b.className="box animal";b.textContent=d[2];let p=praise[Math.floor(Math.random()*praise.length)];msg.textContent="أنا "+d[3]+"! "+p;speak("أنا "+d[3]+". "+p)}
+};
+grid.appendChild(b);
 });
+let gift=document.createElement("button");gift.className="box last";gift.textContent="🎁 صندوق الهدايا 🎁";
+const gifts=[["🌸🌹🌻","ورد!"],["⭐🌟✨","نجوم!"],["🧸🚗⚽","ألعاب!"]];
+let gi=0;
+gift.onclick=()=>{music();let g=gifts[gi%3];gi++;gift.textContent=g[0];msg.textContent=g[1]+" اضغط مرة تانية";fly([...g[0]]);speak(g[1])};
+grid.appendChild(gift);
 </script></body></html>
