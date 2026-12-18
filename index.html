@@ -60,7 +60,7 @@ function tone(base){
 function say(text){
  return new Promise(done=>{
   if(currentAudio)currentAudio.pause();
-  const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+encodeURIComponent(text));
+  const a=new Audio("https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=ar&client=gtx&q="+encodeURIComponent(text));
   currentAudio=a;
   let finished=false;
   const end=()=>{if(!finished){finished=true;done();}};
