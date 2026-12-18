@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حروفنا</title>
 <style>
@@ -37,14 +38,8 @@ const data=[
 ["ن","النون","⭐","النجمة"],["هـ","الهاء","🌙","الهلال"],["و","الواو","🌹","الوردة"],["ي","الياء","✋","اليد"]
 ];
 const shapes=[["🌹","⭐","✨"],["🌸","💖","🎉"],["🌻","⭐","💛"],["🎈","✨","🌺"],["🍬","⭐","💜"]];
-let opened=0,busy=false,arabicVoice=null;
+let opened=0,busy=false;
 const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word");
-function loadVoice(){
- const voices=speechSynthesis.getVoices();
- arabicVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("ar"))||null;
-}
-loadVoice();
-if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=loadVoice;
 function rain(n){
  const s=shapes[Math.floor(Math.random()*shapes.length)];
  for(let i=0;i<n;i++){
@@ -66,15 +61,13 @@ function tone(base){
 }
 function say(text){
  return new Promise(done=>{
-  loadVoice();
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="ar-SA";u.rate=.85;u.pitch=1.15;u.volume=1;
-  if(arabicVoice)u.voice=arabicVoice;
+  const a=document.createElement("audio");
+  a.referrerPolicy="no-referrer";
+  a.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+encodeURIComponent(text);
   let finished=false;
   const end=()=>{if(!finished){finished=true;done();}};
-  u.onend=end;u.onerror=end;setTimeout(end,3500);
-  speechSynthesis.speak(u);
+  a.onended=end;a.onerror=end;setTimeout(end,5000);
+  a.play().catch(end);
  });
 }
 function show(icon,text){
