@@ -1,51 +1,34 @@
--<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حروفنا 🌸</title>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حروفنا</title>
 <style>
-body{font-family:sans-serif;background:#fff0f6;text-align:center;padding:15px}
-h1{color:#d63384}
-#stars{font-size:24px;background:#fff;padding:10px;border-radius:15px}
-#msg{font-size:26px;margin:15px;min-height:40px;color:#333}
-#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-button{font-size:36px;padding:18px 5px;border:none;border-radius:18px;background:#fff;box-shadow:0 3px 8px #0002;cursor:pointer}
-button:active{background:#ffd6e8;transform:scale(.95)}
-small{display:block;font-size:15px;margin-top:5px}
-</style>
-</head>
-<body>
-<h1>🌸 حروفنا 🌸</h1>
-<div id="stars">⭐ نجومي: 0</div>
-<div id="msg">اضغط أي حرف 👇</div>
-<div id="grid"></div>
+body{font-family:sans-serif;background:#fff7e6;text-align:center;padding:15px}
+h1{color:#ff6b9d}.grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.box{width:28%;height:100px;border-radius:20px;border:none;font-size:48px;cursor:pointer;box-shadow:0 5px 0 #0002}
+.closed{background:linear-gradient(#ffd93d,#ff9f45)}
+.open{color:#fff;animation:jump .6s}
+.flower{width:12%;height:55px;border-radius:50%;border:none;background:#ffe0ec;font-size:28px;cursor:pointer}
+@keyframes jump{0%{transform:scale(.5)}60%{transform:scale(1.25) rotate(-5deg)}100%{transform:scale(1)}}
+#msg{font-size:26px;font-weight:bold;color:#6a4c93;min-height:45px}
+.fly{position:fixed;font-size:34px;animation:fly 2.5s forwards;pointer-events:none}
+@keyframes fly{to{transform:translateY(-320px) translateX(60px) rotate(40deg);opacity:0}}
+</style></head><body>
+<h1>🎁 حروفنا 🌸</h1><div id="stars">⭐ 0</div>
+<div id="msg">اضغط صندوق، شو مخبى جواتو؟</div>
+<div class="grid" id="grid"></div>
 <script>
-var letters=[
-["أ","أسد","🦁"],["ب","بطة","🦆"],["ت","تفاحة","🍎"],["ث","ثعلب","🦊"],
-["ج","جمل","🐪"],["ح","حصان","🐴"],["خ","خروف","🐑"],["د","دجاجة","🐔"],
-["ذ","ذئب","🐺"],["ر","أرنب","🐰"],["ز","زرافة","🦒"],["س","سمكة","🐠"],
-["ش","شمس","☀️"],["ص","صقر","🦅"],["ض","ضفدع","🐸"],["ط","طائرة","✈️"],
-["ظ","ظبي","🦌"],["ع","عنب","🍇"],["غ","غيمة","☁️"],["ف","فيل","🐘"],
-["ق","قمر","🌙"],["ك","كتاب","📚"],["ل","ليمون","🍋"],["م","موز","🍌"],
-["ن","نجمة","⭐"],["هـ","هلال","🌙"],["و","وردة","🌹"],["ي","يد","✋"]
-];
-var stars=0;
-var grid=document.getElementById("grid");
-letters.forEach(function(item){
-var b=document.createElement("button");
-b.innerHTML=item[0]+"<small>"+item[2]+" "+item[1]+"</small>";
-b.onclick=function(){
-stars++;
-document.getElementById("stars").innerText="⭐ نجومي: "+stars;
-document.getElementById("msg").innerText=item[2]+" "+item[0]+"، "+item[1]+"! أحسنت 🎉";
-speechSynthesis.cancel();
-var u=new SpeechSynthesisUtterance(item[0]+"، "+item[1]);
-u.lang="ar-SA";u.rate=0.8;
-speechSynthesis.speak(u);
-};
-grid.appendChild(b);
+let letters=[["أ","الألف"],["ب","الباء"],["ت","التاء"],["ث","الثاء"],["ج","الجيم"],["ح","الحاء"],["خ","الخاء"],["د","الدال"],["ذ","الذال"],["ر","الراء"],["ز","الزاي"],["س","السين"],["ش","الشين"],["ص","الصاد"],["ض","الضاد"],["ط","الطاء"],["ظ","الظاء"],["ع","العين"],["غ","الغين"],["ف","الفاء"],["ق","القاف"],["ك","الكاف"],["ل","اللام"],["م","الميم"],["ن","النون"],["هـ","الهاء"],["و","الواو"],["ي","الياء"]];
+let colors=["#ff6b9d","#4ecdc4","#f4b400","#6a4c93","#ff9f45","#5cb85c"],opened=0,grid=document.getElementById('grid');
+function say(t){let u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;u.pitch=1.4;speechSynthesis.speak(u)}
+function fly(e){for(let i=0;i<10;i++){let s=document.createElement('div');s.className='fly';s.textContent=['🦋','🌸','⭐','🎵'][i%4];s.style.left=(e.clientX+Math.random()*100-50)+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+letters.forEach((L,i)=>{
+ let b=document.createElement('button');b.className='box closed';b.textContent='🎁';
+ b.onclick=e=>{if(b.dataset.done)return;b.dataset.done=1;b.className='box open';b.textContent=L[0];b.style.background=colors[i%colors.length];opened++;fly(e);
+  if(opened<letters.length){document.getElementById('msg').textContent='أنا حرف '+L[1]+'، أحسنت 👏';say('أنا حرف '+L[1]+'. أحسنت')}
+  else{document.getElementById('stars').textContent='⭐ 1';document.getElementById('msg').textContent='هييييي! فزت 🎉⭐';say('أنا حرف '+L[1]+'. أحسنت. هييييي! فزت')}};
+ grid.appendChild(b);
+ if(i<letters.length-1){let f=document.createElement('button');f.className='flower';f.textContent='🌸';
+  f.onclick=e=>{f.textContent='🦋';fly(e)};grid.appendChild(f)}
 });
-</script>
-</body>
-</html>
+</script></body></html>
