@@ -18,4 +18,26 @@ h1{color:#ff6b9d}.grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:cent
 @keyframes fly{to{transform:translateY(-320px) translateX(60px) rotate(40deg);opacity:0}}
 </style></head><body>
 <h1>🎁 فؤاد ابو الحروف 🌸</h1><div id="stars">⭐ 0</div>
-<div id="msg">اضغط صندوق، شو مخبى جواتو؟
+<div id="msg">اضغط صندوق، شو مخبى جواتو؟<div class="grid" id="grid"></div>
+<script>
+let letters=[["أ","الألف","🦁","أسد"],["ب","الباء","🦆","بطة"],["ت","التاء","🐊","تمساح"],["ث","الثاء","🦊","ثعلب"],["ج","الجيم","🐪","جمل"],["ح","الحاء","🐴","حصان"],["خ","الخاء","🐑","خروف"],["د","الدال","🐻","دب"],["ذ","الذال","🐺","ذئب"],["ر","الراء","🦝","راكون"],["ز","الزاي","🦒","زرافة"],["س","السين","🐠","سمكة"],["ش","الشين","🐵","شمبانزي"],["ص","الصاد","🦅","صقر"],["ض","الضاد","🐸","ضفدع"],["ط","الطاء","🦚","طاووس"],["ظ","الظاء","🦌","ظبي"],["ع","العين","🐦","عصفور"],["غ","الغين","🦍","غوريلا"],["ف","الفاء","🐘","فيل"],["ق","القاف","🐒","قرد"],["ك","الكاف","🐶","كلب"],["ل","اللام","🦙","لاما"],["م","الميم","🐐","ماعز"],["ن","النون","🐯","نمر"],["هـ","الهاء","🦉","هدهد"],["و","الواو","🦏","وحيد القرن"],["ي","الياء","🕊️","يمامة"]];
+let praise=["أحسنت يا بطل","أحسنت يا شاطر","أحسنت شطور","برافو","رائع يا بطل","ممتاز يا شاطر"];
+let colors=["#ff6b9d","#4ecdc4","#f4b400","#6a4c93","#ff9f45","#5cb85c"],done=0,grid=document.getElementById('grid'),msg=document.getElementById('msg');
+let AC;function music(big){AC=AC||new(window.AudioContext||window.webkitAudioContext)();let notes=big?[523,659,784,1046,784,1046,1318]:[523,659,784];notes.forEach((n,i)=>{let o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n;o.type='triangle';g.gain.setValueAtTime(.18,AC.currentTime+i*.14);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+i*.14+.35);o.connect(g).connect(AC.destination);o.start(AC.currentTime+i*.14);o.stop(AC.currentTime+i*.14+.4)})}
+function say(t,after){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;u.pitch=1.4;if(after)u.onend=after;speechSynthesis.speak(u)}
+function fly(e,n){for(let i=0;i<(n||10);i++){let s=document.createElement('div');s.className='fly';s.textContent=['🦋','🌸','⭐','🎵','🎁'][i%5];s.style.left=(e.clientX+Math.random()*160-80)+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+letters.forEach((L,i)=>{
+ let last=i==letters.length-1;
+ let b=document.createElement('button');b.className='box closed'+(last?' last':'');b.textContent=last?'🎁🌸⭐🎁':'🎁';let stage=0;
+ b.onclick=e=>{
+  if(stage==0){stage=1;music(last);fly(e,last?30:10);b.className='box open'+(last?' last':'');b.textContent=L[0];b.style.background=colors[i%colors.length];msg.textContent='أنا حرف '+L[1]+' 👏 كبوس عليي مرة تانية';say('أنا حرف '+L[1])}
+  else if(stage==1){stage=2;music(last);fly(e,last?50:14);b.className='box animal'+(last?' last':'');
+   let p=praise[Math.floor(Math.random()*praise.length)];
+   if(done<letters.length){msg.textContent=L[3]+'! '+p+' 👏';say(L[3],()=>say(p))}
+   else{document.getElementById('stars').textContent='⭐ 1';msg.textContent='هييييي! فزت 🎉⭐🌸🎁';say(L[3],()=>say(p+'. هييييي! فزت'))}}
+  else{say(L[3])}
+ };
+ grid.appendChild(b);
+ if(!last){let f=document.createElement('button');f.className='flower';f.textContent='🌸';f.onclick=e=>{f.textContent='🦋';music();fly(e)};grid.appendChild(f)}
+});
+</script></body></html>
