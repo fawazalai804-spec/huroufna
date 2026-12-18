@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حروفنا</title>
 <style>
+*{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{font-family:sans-serif;text-align:center;background:#fff7e6;margin:0;padding:10px}
 h1{color:#e65100}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:auto}
@@ -36,8 +37,14 @@ const data=[
 ["ن","النون","⭐","النجمة"],["هـ","الهاء","🌙","الهلال"],["و","الواو","🌹","الوردة"],["ي","الياء","✋","اليد"]
 ];
 const shapes=[["🌹","⭐","✨"],["🌸","💖","🎉"],["🌻","⭐","💛"],["🎈","✨","🌺"],["🍬","⭐","💜"]];
-let opened=0,busy=false,currentAudio=null;
+let opened=0,busy=false,arabicVoice=null;
 const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word");
+function loadVoice(){
+ const voices=speechSynthesis.getVoices();
+ arabicVoice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith("ar"))||null;
+}
+loadVoice();
+if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=loadVoice;
 function rain(n){
  const s=shapes[Math.floor(Math.random()*shapes.length)];
  for(let i=0;i<n;i++){
@@ -59,13 +66,15 @@ function tone(base){
 }
 function say(text){
  return new Promise(done=>{
-  if(currentAudio)currentAudio.pause();
-  const a=new Audio("https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=ar&client=gtx&q="+encodeURIComponent(text));
-  currentAudio=a;
+  loadVoice();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ar-SA";u.rate=.85;u.pitch=1.15;u.volume=1;
+  if(arabicVoice)u.voice=arabicVoice;
   let finished=false;
   const end=()=>{if(!finished){finished=true;done();}};
-  a.onended=end;a.onerror=end;setTimeout(end,4500);
-  a.play().catch(end);
+  u.onend=end;u.onerror=end;setTimeout(end,3500);
+  speechSynthesis.speak(u);
  });
 }
 function show(icon,text){
