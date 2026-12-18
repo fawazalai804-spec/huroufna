@@ -25,7 +25,6 @@ h1{color:#e65100}
 <div id="word">اضغط صندوق</div>
 <div id="grid"></div>
 <div id="final">🎁</div>
-
 <script>
 const data=[
 ["ا","الألف","🦁","الأسد"],["ب","الباء","🦆","البطة"],["ت","التاء","🐊","التمساح"],["ث","الثاء","🦊","الثعلب"],
@@ -37,9 +36,8 @@ const data=[
 ["ن","النون","⭐","النجمة"],["هـ","الهاء","🌙","الهلال"],["و","الواو","🌹","الوردة"],["ي","الياء","✋","اليد"]
 ];
 const shapes=[["🌹","⭐","✨"],["🌸","💖","🎉"],["🌻","⭐","💛"],["🎈","✨","🌺"],["🍬","⭐","💜"]];
-let opened=0,busy=false;
+let opened=0,busy=false,currentAudio=null;
 const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word");
-
 function rain(n){
  const s=shapes[Math.floor(Math.random()*shapes.length)];
  for(let i=0;i<n;i++){
@@ -61,13 +59,13 @@ function tone(base){
 }
 function say(text){
  return new Promise(done=>{
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="ar-SA";u.rate=.85;u.pitch=1.15;
+  if(currentAudio)currentAudio.pause();
+  const a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+encodeURIComponent(text));
+  currentAudio=a;
   let finished=false;
   const end=()=>{if(!finished){finished=true;done();}};
-  u.onend=end;u.onerror=end;setTimeout(end,2600);
-  speechSynthesis.speak(u);
+  a.onended=end;a.onerror=end;setTimeout(end,4500);
+  a.play().catch(end);
  });
 }
 function show(icon,text){
