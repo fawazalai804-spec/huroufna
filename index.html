@@ -3,7 +3,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حروفنا</title>
-<script src="https://code.responsivevoice.org/responsivevoice.js?key=5M7m9j9x"></script>
 <style>
 body{font-family:sans-serif;text-align:center;background:#fff7e6;padding:0;margin:0}
 h1{color:#e65100;margin:5px}
@@ -34,8 +33,8 @@ h1{color:#e65100;margin:5px}
 <div class="wrap">
 <h1>🎁 حروفنا 🌸</h1>
 <div><button class="lv on" id="l1" onclick="start(7)">مستوى 1 - 7</button><button class="lv" id="l2" onclick="start(14)">مستوى 2 - 14</button><button class="lv" id="l3" onclick="start(28)">مستوى 3 - 28</button></div>
-<button id="testBtn" onclick="testSound()">🔊 جرب الصوت</button>
-<div id="stage">🎁</div><div id="word">اضغط صندوق</div><div id="quiz"></div><div id="grid"></div>
+<button id="testBtn" onclick="testSound()">🔊 جرب الصوت - أهلا</button>
+<div id="stage">🎁</div><div id="word">أهلا يا شاطر</div><div id="quiz"></div><div id="grid"></div>
 <button id="nextBtn" onclick="nextLevel()">➡️ المستوى التالي</button>
 <div id="final"><button id="finalBtn" onclick="winGame()">🎁</button><div>صندوق الجوائز</div><div id="prizes">🎁 🧸 🍬 🌹 ⭐ 🎈 🦋 🏆 🎉 🍭 🌸 💖</div></div>
 </div>
@@ -58,16 +57,12 @@ function unlock(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudio
 function tone(b){unlock();try{[0,4,7,12].forEach((n,i)=>{let o=actx.createOscillator(),g=actx.createGain();o.frequency.value=b*Math.pow(2,n/12);o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.4,actx.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+i*.15+.5);o.start(actx.currentTime+i*.15);o.stop(actx.currentTime+i*.15+.55);});}catch(e){}}
 function say(t){
   unlock(); tone(880);
-  // 1 - صوت غوغل دغري، بدون انتظار
   try{ttsAudio.pause();ttsAudio.src="https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+encodeURIComponent(t);ttsAudio.volume=1;ttsAudio.play().catch(()=>{});}catch(e){}
-  // 2 - صوت الموبايل كمان
   try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="ar";u.rate=0.85;u.volume=1;let vs=speechSynthesis.getVoices();let ar=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith("ar"));if(ar)u.voice=ar;speechSynthesis.speak(u);}catch(e){}
-  // 3 - صوت احتياطي تالت
-  try{if(window.responsiveVoice){responsiveVoice.speak(t,"Arabic Female",{rate:0.9});}}catch(e){}
 }
-function testSound(){unlock();tone(880);say("أهلا يا شاطر، أنا الأسد");show("🔊","سمعت صوتي؟");}
+function testSound(){unlock();tone(880);say("أهلا أهلا يا شاطر، أهلا يا بطل");show("🔊","أهلا يا شاطر");}
 function show(icon,text){stage.textContent=icon;word.textContent=text;stage.classList.remove("pop");void stage.offsetWidth;stage.classList.add("pop");}
-function start(n){total=n;opened=0;busy=false;document.getElementById("l1").classList.toggle("on",n===7);document.getElementById("l2").classList.toggle("on",n===14);document.getElementById("l3").classList.toggle("on",n===28);current=n===7?1:n===14?2:3;document.getElementById("final").style.display="none";document.getElementById("prizes").style.display="none";document.getElementById("nextBtn").style.display="none";quiz.style.display="none";grid.innerHTML="";animalBar.innerHTML="";for(let i=0;i<n;i++){let s=document.createElement("div");s.className="ani";s.id="ani"+i;s.textContent=data[i][2];s.onclick=()=>{unlock();say("أنا "+data[i][3]);show(data[i][2],"أنا "+data[i][3]);};animalBar.appendChild(s);}show("🎁","اضغط صندوق");for(let i=0;i<n;i++){let b=document.createElement("div");b.className="box";b.textContent="🎁";b.onclick=()=>openBox(b,i);grid.appendChild(b);}say("يلا نلعب، المستوى "+current);}
+function start(n){total=n;opened=0;busy=false;document.getElementById("l1").classList.toggle("on",n===7);document.getElementById("l2").classList.toggle("on",n===14);document.getElementById("l3").classList.toggle("on",n===28);current=n===7?1:n===14?2:3;document.getElementById("final").style.display="none";document.getElementById("prizes").style.display="none";document.getElementById("nextBtn").style.display="none";quiz.style.display="none";grid.innerHTML="";animalBar.innerHTML="";for(let i=0;i<n;i++){let s=document.createElement("div");s.className="ani";s.id="ani"+i;s.textContent=data[i][2];s.onclick=()=>{unlock();say("أنا "+data[i][3]);show(data[i][2],"أنا "+data[i][3]);};animalBar.appendChild(s);}show("🎁","أهلا يا شاطر");for(let i=0;i<n;i++){let b=document.createElement("div");b.className="box";b.textContent="🎁";b.onclick=()=>openBox(b,i);grid.appendChild(b);}say("أهلا يا شاطر، يلا نلعب، المستوى "+current);}
 function openBox(b,i){if(busy||b.classList.contains("done"))return;busy=true;let d=data[i];b.classList.add("done");b.textContent=d[0];opened++;let el=document.getElementById("ani"+i);if(el){el.classList.add("active");el.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});}tone(392+i*12);rain(20);show(d[0],"أنا "+d[1]);say("أنا "+d[1]);setTimeout(()=>{tone(523+i*12);rain(20);show(d[2],"أنا "+d[3]+" يا شاطر");say("أنا "+d[3]+" يا شاطر");busy=false;if(opened===total)makeQuiz();},1500);}
 function makeQuiz(){let pool=data.slice(0,total);let correct=pool[Math.floor(Math.random()*pool.length)];let opts=[correct];while(opts.length<3){let x=pool[Math.floor(Math.random()*pool.length)];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);quiz.style.display="block";quiz.innerHTML="<b>وين حرف "+correct[1]+"؟ وين "+correct[3]+"؟</b><br>";show(correct[2],"يلا حل الاختبار");say("وين حرف "+correct[1]+"؟");opts.forEach(o=>{let btn=document.createElement("button");btn.className="q";btn.textContent=o[0];btn.onclick=()=>{if(o===correct){rain(70);tone(784);show("🏆","برافو نجحت");say("برافو نجحت");quiz.style.display="none";document.getElementById("final").style.display="block";if(current<3)document.getElementById("nextBtn").style.display="inline-block";}else{say("حاول مرة تانية يا شاطر");}};quiz.appendChild(btn);});}
 function nextLevel(){if(current===1)start(14);else if(current===2)start(28);}
