@@ -48,21 +48,27 @@ let name="",opened=0,busy=false,total=28,currentList=data;
 const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word"),quiz=document.getElementById("quiz");
 function askName(){let n=prompt("شو اسم الشاطر؟");if(n)name=n;word.textContent=name?"أهلا يا "+name+" ❤️":"اضغط صندوق";}
 function rain(n){let s=["🌹","⭐","✨","🌸","💖","🎉","🦋"];for(let i=0;i<n;i++){let e=document.createElement("div");e.className="fall";e.textContent=s[i%s.length];e.style.left=Math.random()*95+"vw";e.style.animationDelay=(Math.random()*.7)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3200);}}
-function tone(b){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();[0,4,7,12].forEach((n,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=b*Math.pow(2,n/12);o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.18,ctx.currentTime+i*.13);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.35);o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.4);});}catch(e){}}
-let currentAudio=null;
-function say(t){return new Promise(done=>{let finished=false;let finish=()=>{if(!finished){finished=true;done();}};
-try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="ar";u.rate=0.9;u.pitch=1.1;u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);}catch(e){}
-try{if(currentAudio)currentAudio.pause();currentAudio=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+encodeURIComponent(t));currentAudio.onended=finish;currentAudio.onerror=()=>{};currentAudio.play().catch(()=>{});}catch(e){}
-setTimeout(finish,4500);});}
+function say(t){return new Promise(done=>{
+let voices=speechSynthesis.getVoices();
+let v=voices.find(x=>x.lang.startsWith("ar"))||voices[0];
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+if(v)u.voice=v;
+u.lang="ar";u.rate=0.9;u.pitch=1.1;
+u.onend=()=>done();u.onerror=()=>done();
+speechSynthesis.speak(u);
+setTimeout(done,4000);
+});}
+speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
 function show(icon,text){stage.textContent=icon;word.textContent=text;stage.classList.remove("pop");void stage.offsetWidth;stage.classList.add("pop");}
 function start(n){total=n;currentList=data.slice(0,n);opened=0;grid.innerHTML="";quiz.style.display="none";document.getElementById("final").style.display="none";document.getElementById("prizes").style.display="none";show("🎁","يلا يا "+(name||"شاطر")+" افتح الصناديق");
 currentList.forEach((d,i)=>{let b=document.createElement("div");b.className="box";b.textContent="🎁";
-b.onclick=async()=>{if(busy||b.classList.contains("done"))return;busy=true;b.classList.add("done");b.textContent=d[0];opened++;tone(392+i*12);rain(20);
-show(d[0],"أنا "+d[1]);await say("أنا "+d[1]);tone(523+i*12);rain(20);show(d[2],"أنا "+d[3]+" يا شاطر");await say("أنا "+d[3]+" يا شاطر");busy=false;
+b.onclick=async()=>{if(busy||b.classList.contains("done"))return;busy=true;b.classList.add("done");b.textContent=d[0];opened++;rain(20);
+show(d[0],"أنا "+d[1]);await say("أنا "+d[1]);rain(20);show(d[2],"أنا "+d[3]+" يا شاطر");await say("أنا "+d[3]+" يا شاطر");busy=false;
 if(opened===total)makeQuiz();};grid.appendChild(b);});}
 function makeQuiz(){let correct=currentList[Math.floor(Math.random()*currentList.length)];let opts=[correct];while(opts.length<3){let x=currentList[Math.floor(Math.random()*currentList.length)];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);
 quiz.style.display="block";quiz.innerHTML="<b>وين حرف "+correct[1]+"؟ وين "+correct[3]+"؟</b><br>";show(correct[2],"يلا يا "+(name||"شاطر")+" حل الاختبار");
-opts.forEach(o=>{let btn=document.createElement("button");btn.className="q";btn.textContent=o[0];btn.onclick=async()=>{if(o===correct){rain(70);tone(784);show("🏆","برافو يا "+(name||"شاطر")+" نجحت");await say("برافو يا "+(name||"شاطر")+" نجحت");quiz.style.display="none";document.getElementById("final").style.display="block";}else{await say("حاول مرة تانية يا شاطر");}};quiz.appendChild(btn);});say("وين حرف "+correct[1]+"؟");}
-document.getElementById("finalBtn").onclick=async()=>{tone(523);setTimeout(()=>tone(659),300);setTimeout(()=>tone(784),600);rain(100);show("🏆","مبروك يا "+(name||"شاطر")+" أنت نجحت");await say("مبروك يا "+(name||"شاطر")+" أنت نجحت");document.getElementById("prizes").style.display="block";rain(100);};
+opts.forEach(o=>{let btn=document.createElement("button");btn.className="q";btn.textContent=o[0];btn.onclick=async()=>{if(o===correct){rain(70);show("🏆","برافو يا "+(name||"شاطر")+" نجحت");await say("برافو يا "+(name||"شاطر")+" نجحت");quiz.style.display="none";document.getElementById("final").style.display="block";}else{await say("حاول مرة تانية يا شاطر");}};quiz.appendChild(btn);});say("وين حرف "+correct[1]+"؟");}
+document.getElementById("finalBtn").onclick=async()=>{rain(100);show("🏆","مبروك يا "+(name||"شاطر")+" أنت نجحت");await say("مبروك يا "+(name||"شاطر")+" أنت نجحت");document.getElementById("prizes").style.display="block";rain(100);};
 start(28);
 </script></body></html>
