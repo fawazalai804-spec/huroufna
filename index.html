@@ -48,8 +48,12 @@ let name="",opened=0,busy=false,total=28,currentList=data;
 const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word"),quiz=document.getElementById("quiz");
 function askName(){let n=prompt("شو اسم الشاطر؟");if(n)name=n;word.textContent=name?"أهلا يا "+name+" ❤️":"اضغط صندوق";}
 function rain(n){let s=["🌹","⭐","✨","🌸","💖","🎉","🦋"];for(let i=0;i<n;i++){let e=document.createElement("div");e.className="fall";e.textContent=s[i%s.length];e.style.left=Math.random()*95+"vw";e.style.animationDelay=(Math.random()*.7)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3200);}}
-function tone(b){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();[0,4,7,12].forEach((n,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=b*Math.pow(2,n/12);o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.18,ctx.currentTime+i*.13);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.35);o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.4);});}catch(e){}}
-function say(t){return new Promise(done=>{try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=0.9;u.pitch=1.1;u.onend=()=>done();u.onerror=()=>done();speechSynthesis.speak(u);setTimeout(done,4500);}catch(e){done();}});}
+function tone(b){try{let ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();[0,4,7,12].forEach((n,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=b*Math.pow(2,n/12);o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.18,ctx.currentTime+i*.13);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.35);o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.4);});}catch(e){}}
+let currentAudio=null;
+function say(t){return new Promise(done=>{let finished=false;let finish=()=>{if(!finished){finished=true;done();}};
+try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="ar";u.rate=0.9;u.pitch=1.1;u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);}catch(e){}
+try{if(currentAudio)currentAudio.pause();currentAudio=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+encodeURIComponent(t));currentAudio.onended=finish;currentAudio.onerror=()=>{};currentAudio.play().catch(()=>{});}catch(e){}
+setTimeout(finish,4500);});}
 function show(icon,text){stage.textContent=icon;word.textContent=text;stage.classList.remove("pop");void stage.offsetWidth;stage.classList.add("pop");}
 function start(n){total=n;currentList=data.slice(0,n);opened=0;grid.innerHTML="";quiz.style.display="none";document.getElementById("final").style.display="none";document.getElementById("prizes").style.display="none";show("🎁","يلا يا "+(name||"شاطر")+" افتح الصناديق");
 currentList.forEach((d,i)=>{let b=document.createElement("div");b.className="box";b.textContent="🎁";
