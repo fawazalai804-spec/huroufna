@@ -12,6 +12,7 @@ h1{color:#e65100;margin:5px}
 #word{font-size:30px;font-weight:bold;color:#6a1b9a;min-height:45px}
 button{cursor:pointer}
 .lv{font-size:18px;padding:8px 12px;border-radius:15px;border:2px solid #ffb74d;background:#fff}
+#unlock{background:#4caf50;color:#fff;font-size:20px;padding:10px;border-radius:15px;border:none;margin:5px}
 #grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 5px 120px}
 .box{font-size:50px;background:#fff;border:3px solid #ffb74d;border-radius:18px;padding:12px 0}
 .box.done{background:#ffe0b2}
@@ -27,6 +28,7 @@ button{cursor:pointer}
 <body>
 <div id="top">
 <h1>🎁 حروفنا 🌸</h1>
+<button id="unlock" onclick="unlockSound()">🔊 اضغط هون أول شي لتشغيل الصوت</button>
 <div><button class="lv" onclick="start(7)">سهل 7</button> <button class="lv" onclick="start(14)">وسط 14</button> <button class="lv" onclick="start(28)">صعب 28</button> <button class="lv" onclick="askName()">👦 اسمي</button></div>
 <div id="stage">🎁</div>
 <div id="word">اضغط صندوق</div>
@@ -44,25 +46,9 @@ const data=[
 ["ق","القاف","🐱","القطة"],["ك","الكاف","🐶","الكلب"],["ل","اللام","🍋","الليمون"],["م","الميم","🍌","الموز"],
 ["ن","النون","⭐","النجمة"],["هـ","الهاء","🌙","الهلال"],["و","الواو","🌹","الوردة"],["ي","الياء","✋","اليد"]
 ];
-let name="",opened=0,busy=false,total=28,currentList=data;
+let name="",opened=0,busy=false,total=28,currentList=data,soundOn=false;
 const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word"),quiz=document.getElementById("quiz");
 function askName(){let n=prompt("شو اسم الشاطر؟");if(n)name=n;word.textContent=name?"أهلا يا "+name+" ❤️":"اضغط صندوق";}
 function rain(n){let s=["🌹","⭐","✨","🌸","💖","🎉","🦋"];for(let i=0;i<n;i++){let e=document.createElement("div");e.className="fall";e.textContent=s[i%s.length];e.style.left=Math.random()*95+"vw";e.style.animationDelay=(Math.random()*.7)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3200);}}
 let actx=null;
-function tone(b){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();[0,4,7,12].forEach((n,i)=>{let o=actx.createOscillator(),g=actx.createGain();o.frequency.value=b*Math.pow(2,n/12);o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime+i*.13);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+i*.13+.4);o.start(actx.currentTime+i*.13);o.stop(actx.currentTime+i*.13+.45);});}catch(e){}}
-let currentAudio=null;
-function say(t){return new Promise(done=>{let finished=false;let finish=()=>{if(!finished){finished=true;done();}};
-try{if(currentAudio)currentAudio.pause();currentAudio=new Audio("https://api.streamelements.com/kappa/v2/speech?voice=Zeina&text="+encodeURIComponent(t));currentAudio.onended=finish;currentAudio.onerror=()=>{try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="ar";u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);}catch(e){finish();}};currentAudio.play().catch(()=>{try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="ar";u.onend=finish;u.onerror=finish;speechSynthesis.speak(u);}catch(e){finish();}});}catch(e){finish();}
-setTimeout(finish,4500);});}
-function show(icon,text){stage.textContent=icon;word.textContent=text;stage.classList.remove("pop");void stage.offsetWidth;stage.classList.add("pop");}
-function start(n){total=n;currentList=data.slice(0,n);opened=0;grid.innerHTML="";quiz.style.display="none";document.getElementById("final").style.display="none";document.getElementById("prizes").style.display="none";show("🎁","يلا يا "+(name||"شاطر")+" افتح الصناديق");
-currentList.forEach((d,i)=>{let b=document.createElement("div");b.className="box";b.textContent="🎁";
-b.onclick=async()=>{if(busy||b.classList.contains("done"))return;busy=true;b.classList.add("done");b.textContent=d[0];opened++;tone(392+i*12);rain(20);
-show(d[0],"أنا "+d[1]);await say("أنا "+d[1]);tone(523+i*12);rain(20);show(d[2],"أنا "+d[3]+" يا شاطر");await say("أنا "+d[3]+" يا شاطر");busy=false;
-if(opened===total)makeQuiz();};grid.appendChild(b);});}
-function makeQuiz(){let correct=currentList[Math.floor(Math.random()*currentList.length)];let opts=[correct];while(opts.length<3){let x=currentList[Math.floor(Math.random()*currentList.length)];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);
-quiz.style.display="block";quiz.innerHTML="<b>وين حرف "+correct[1]+"؟ وين "+correct[3]+"؟</b><br>";show(correct[2],"يلا يا "+(name||"شاطر")+" حل الاختبار");
-opts.forEach(o=>{let btn=document.createElement("button");btn.className="q";btn.textContent=o[0];btn.onclick=async()=>{if(o===correct){rain(70);tone(784);show("🏆","برافو يا "+(name||"شاطر")+" نجحت");await say("برافو يا "+(name||"شاطر")+" نجحت");quiz.style.display="none";document.getElementById("final").style.display="block";}else{await say("حاول مرة تانية يا شاطر");}};quiz.appendChild(btn);});say("وين حرف "+correct[1]+"؟");}
-document.getElementById("finalBtn").onclick=async()=>{tone(523);setTimeout(()=>tone(659),300);setTimeout(()=>tone(784),600);rain(100);show("🏆","مبروك يا "+(name||"شاطر")+" أنت نجحت");await say("مبروك يا "+(name||"شاطر")+" أنت نجحت");document.getElementById("prizes").style.display="block";rain(100);};
-start(28);
-</script></body></html>
+function tone
