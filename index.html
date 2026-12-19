@@ -1,32 +1,39 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
+<html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8">
-<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حروفنا</title>
 <style>
-*{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-body{font-family:sans-serif;text-align:center;background:#fff7e6;margin:0;padding:10px}
-h1{color:#e65100}
-#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:auto}
-.box{font-size:52px;background:#fff;border:3px solid #ffb74d;border-radius:18px;padding:14px 0;cursor:pointer}
+html,body{height:100%;overflow:hidden;margin:0}
+body{font-family:sans-serif;text-align:center;background:#fff7e6;padding:10px;display:flex;flex-direction:column}
+h1{color:#e65100;margin:5px}
+#top{position:sticky;top:0;background:#fff7e6;z-index:10;padding-bottom:5px}
+#stage{font-size:90px;min-height:120px}
+#word{font-size:30px;font-weight:bold;color:#6a1b9a;min-height:45px}
+button{cursor:pointer}
+.lv{font-size:18px;padding:8px 12px;border-radius:15px;border:2px solid #ffb74d;background:#fff}
+#grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 5px 120px}
+.box{font-size:50px;background:#fff;border:3px solid #ffb74d;border-radius:18px;padding:12px 0}
 .box.done{background:#ffe0b2}
-#stage{font-size:90px;min-height:130px}
-#word{font-size:34px;font-weight:bold;color:#6a1b9a;min-height:50px}
-.pop{animation:pop .6s}
-@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
-.fall{position:fixed;top:-40px;font-size:34px;animation:fall 2.2s linear forwards;pointer-events:none}
+.pop{animation:pop .6s}@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.fall{position:fixed;top:-40px;font-size:34px;animation:fall 2.2s linear forwards;pointer-events:none;z-index:99}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
-#final{display:none;font-size:110px;cursor:pointer;margin:20px}
-</style>
-</head>
+#final{display:none;position:fixed;bottom:10px;left:10px;right:10px;z-index:20;background:#fff;border:3px solid #ff6b9d;border-radius:20px;padding:10px}
+#finalBtn{font-size:70px;background:none;border:none}
+#prizes{display:none;font-size:38px}
+#quiz{display:none;background:#fff;border-radius:15px;padding:10px;margin:5px}
+.q{font-size:34px;padding:8px 14px;margin:4px;border-radius:12px;border:2px solid #6a1b9a;background:#f3e5f5}
+</style></head>
 <body>
-<h1>🎁 افتح الصناديق يا شاطر 🎁</h1>
+<div id="top">
+<h1>🎁 حروفنا 🌸</h1>
+<div><button class="lv" onclick="start(7)">سهل 7</button> <button class="lv" onclick="start(14)">وسط 14</button> <button class="lv" onclick="start(28)">صعب 28</button> <button class="lv" onclick="askName()">👦 اسمي</button></div>
 <div id="stage">🎁</div>
 <div id="word">اضغط صندوق</div>
+<div id="quiz"></div>
+</div>
 <div id="grid"></div>
-<div id="final">🎁</div>
+<div id="final"><button id="finalBtn">🎁</button><div>صندوق الجوائز</div><div id="prizes">🎁 🧸 🍬 🌹 ⭐ 🎈 🦋 🏆 🎉 🍭 🌸 💖</div></div>
 <script>
 const data=[
 ["ا","الألف","🦁","الأسد"],["ب","الباء","🦆","البطة"],["ت","التاء","🐊","التمساح"],["ث","الثاء","🦊","الثعلب"],
@@ -37,66 +44,21 @@ const data=[
 ["ق","القاف","🐱","القطة"],["ك","الكاف","🐶","الكلب"],["ل","اللام","🍋","الليمون"],["م","الميم","🍌","الموز"],
 ["ن","النون","⭐","النجمة"],["هـ","الهاء","🌙","الهلال"],["و","الواو","🌹","الوردة"],["ي","الياء","✋","اليد"]
 ];
-const shapes=[["🌹","⭐","✨"],["🌸","💖","🎉"],["🌻","⭐","💛"],["🎈","✨","🌺"],["🍬","⭐","💜"]];
-let opened=0,busy=false;
-const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word");
-function rain(n){
- const s=shapes[Math.floor(Math.random()*shapes.length)];
- for(let i=0;i<n;i++){
-  const e=document.createElement("div");e.className="fall";
-  e.textContent=s[i%s.length];e.style.left=Math.random()*95+"vw";
-  e.style.animationDelay=(Math.random()*.7)+"s";
-  document.body.appendChild(e);setTimeout(()=>e.remove(),3200);
- }
-}
-function tone(base){
- const ctx=new (window.AudioContext||window.webkitAudioContext)();
- [0,4,7,12].forEach((n,i)=>{
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.frequency.value=base*Math.pow(2,n/12);o.connect(g);g.connect(ctx.destination);
-  g.gain.setValueAtTime(.18,ctx.currentTime+i*.13);
-  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.35);
-  o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.4);
- });
-}
-function say(text){
- return new Promise(done=>{
-  const a=document.createElement("audio");
-  a.referrerPolicy="no-referrer";
-  a.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+encodeURIComponent(text);
-  let finished=false;
-  const end=()=>{if(!finished){finished=true;done();}};
-  a.onended=end;a.onerror=end;setTimeout(end,5000);
-  a.play().catch(end);
- });
-}
-function show(icon,text){
- stage.textContent=icon;word.textContent=text;
- stage.classList.remove("pop");void stage.offsetWidth;stage.classList.add("pop");
-}
-data.forEach((d,i)=>{
- const b=document.createElement("div");b.className="box";b.textContent="🎁";
- b.onclick=async()=>{
-  if(busy||b.classList.contains("done"))return;
-  busy=true;b.classList.add("done");b.textContent=d[0];opened++;
-  tone(392+i*12);rain(24);
-  show(d[0],"أنا "+d[1]);await say("أنا "+d[1]);
-  tone(523+i*12);rain(24);
-  show(d[2],"أنا "+d[3]+" يا شاطر");await say("أنا "+d[3]+" يا شاطر");
-  busy=false;
-  if(opened===data.length){
-   const f=document.getElementById("final");f.style.display="block";
-   f.scrollIntoView({behavior:"smooth"});
-  }
- };
- grid.appendChild(b);
-});
-document.getElementById("final").onclick=async()=>{
- tone(523);setTimeout(()=>tone(659),350);setTimeout(()=>tone(784),700);
- rain(90);show("🏆","مبروك يا شاطر، أنت نجحت");
- await say("مبروك يا شاطر، أنت نجحت");
- rain(90);
-};
-</script>
-</body>
-</html>
+let name="",opened=0,busy=false,currentAudio=null,total=28,currentList=data;
+const grid=document.getElementById("grid"),stage=document.getElementById("stage"),word=document.getElementById("word"),quiz=document.getElementById("quiz");
+function askName(){let n=prompt("شو اسم الشاطر؟");if(n)name=n;word.textContent=name?"أهلا يا "+name+" ❤️":"اضغط صندوق";}
+function rain(n){let s=["🌹","⭐","✨","🌸","💖","🎉","🦋"];for(let i=0;i<n;i++){let e=document.createElement("div");e.className="fall";e.textContent=s[i%s.length];e.style.left=Math.random()*95+"vw";e.style.animationDelay=(Math.random()*.7)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3200);}}
+function tone(b){let ctx=new (window.AudioContext||window.webkitAudioContext)();[0,4,7,12].forEach((n,i)=>{let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=b*Math.pow(2,n/12);o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.18,ctx.currentTime+i*.13);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.13+.35);o.start(ctx.currentTime+i*.13);o.stop(ctx.currentTime+i*.13+.4);});}
+function say(t){return new Promise(done=>{if(currentAudio)currentAudio.pause();let a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+encodeURIComponent(t));currentAudio=a;let f=false;let end=()=>{if(!f){f=true;done();}};a.onended=end;a.onerror=end;setTimeout(end,4500);a.play().catch(end);});}
+function show(icon,text){stage.textContent=icon;word.textContent=text;stage.classList.remove("pop");void stage.offsetWidth;stage.classList.add("pop");}
+function start(n){total=n;currentList=data.slice(0,n);opened=0;grid.innerHTML="";quiz.style.display="none";document.getElementById("final").style.display="none";document.getElementById("prizes").style.display="none";show("🎁","يلا يا "+(name||"شاطر")+" افتح الصناديق");
+currentList.forEach((d,i)=>{let b=document.createElement("div");b.className="box";b.textContent="🎁";
+b.onclick=async()=>{if(busy||b.classList.contains("done"))return;busy=true;b.classList.add("done");b.textContent=d[0];opened++;tone(392+i*12);rain(20);
+show(d[0],"أنا "+d[1]);await say("أنا "+d[1]);tone(523+i*12);rain(20);show(d[2],"أنا "+d[3]+" يا شاطر");await say("أنا "+d[3]+" يا شاطر");busy=false;
+if(opened===total)makeQuiz();};grid.appendChild(b);});}
+function makeQuiz(){let correct=currentList[Math.floor(Math.random()*currentList.length)];let opts=[correct];while(opts.length<3){let x=currentList[Math.floor(Math.random()*currentList.length)];if(!opts.includes(x))opts.push(x);}opts.sort(()=>Math.random()-.5);
+quiz.style.display="block";quiz.innerHTML="<b>وين حرف "+correct[1]+"؟ وين "+correct[3]+"؟</b><br>";show(correct[2],"يلا يا "+(name||"شاطر")+" حل الاختبار");
+opts.forEach(o=>{let btn=document.createElement("button");btn.className="q";btn.textContent=o[0];btn.onclick=async()=>{if(o===correct){rain(70);tone(784);show("🏆","برافو يا "+(name||"شاطر")+" نجحت");await say("برافو يا "+(name||"شاطر")+" نجحت");quiz.style.display="none";document.getElementById("final").style.display="block";document.getElementById("final").scrollIntoView();}else{await say("حاول مرة تانية يا شاطر");}};quiz.appendChild(btn);});say("وين حرف "+correct[1]+"؟");}
+document.getElementById("finalBtn").onclick=async()=>{tone(523);setTimeout(()=>tone(659),300);setTimeout(()=>tone(784),600);rain(100);show("🏆","مبروك يا "+(name||"شاطر")+" أنت نجحت");await say("مبروك يا "+(name||"شاطر")+" أنت نجحت");document.getElementById("prizes").style.display="block";rain(100);};
+start(28);
+</script></body></html>
